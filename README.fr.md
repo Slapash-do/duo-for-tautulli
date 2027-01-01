@@ -54,7 +54,7 @@ Avec Plex à deux endroits (par exemple un NAS à la maison et une seedbox), on 
 
 ## Installation (Docker)
 
-1. Téléchargez ce dépôt (Code > Download ZIP) et décompressez-le sur la machine qui fera tourner Duo, par exemple dans le dossier `docker` d'un NAS Synology.
+1. Téléchargez [`duo-for-tautulli.zip`](https://github.com/Slapash-do/duo-for-tautulli/releases/latest/download/duo-for-tautulli.zip) (dernière version) et décompressez-le sur la machine qui fera tourner Duo, par exemple dans le dossier `docker` d'un NAS Synology.
 2. Lancez-le avec le `docker-compose.yml` fourni :
 
    ```
@@ -68,7 +68,7 @@ Tout se règle dans la page : adresse et clé API de chaque Tautulli, noms affic
 
 ### Mise à jour
 
-Remplacez le dossier `app`, le `Dockerfile` et le `requirements.txt` par les nouveaux, gardez `data` (vos réglages), puis reconstruisez :
+Téléchargez le dernier [`duo-for-tautulli.zip`](https://github.com/Slapash-do/duo-for-tautulli/releases/latest/download/duo-for-tautulli.zip), remplacez le dossier `app`, le `Dockerfile` et le `requirements.txt` par les nouveaux, gardez `data` (vos réglages), puis reconstruisez :
 
 ```
 docker compose up -d --build
