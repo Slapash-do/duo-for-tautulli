@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duo</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="favicon.ico" sizes="16x16 32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Duo">
+<script>try{const t=localStorage.getItem("hub-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<style>
+:root{--bg:#f5f4f0;--card:#fff;--text:#1d1d1b;--muted:#6b6a65;--line:#e4e2db;--soft:#efede7;
+--nas:#2f6f8f;--seed:#c46a2b;--ok:#2e7d4f;--err:#b3261e;--warn:#9a6700;--warnbg:#fff4d6;--accent:#1d1d1b;
+--direct:#2e7d4f;--dstream:#2f6f8f;--trans:#c0392b;--tagtext:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141413;--card:#1f1f1d;--text:#ecebe6;
+--muted:#9c9a92;--line:#2f2e2b;--soft:#272724;--nas:#6fb3d4;--seed:#e8955a;--ok:#6cc68f;--err:#f08b84;
+--warn:#f2c14e;--warnbg:#3a2f12;--accent:#ecebe6;--direct:#6cc68f;--dstream:#6fb3d4;--trans:#f08b84;--tagtext:#141413}}
+:root[data-theme=dark]{--bg:#141413;--card:#1f1f1d;--text:#ecebe6;--muted:#9c9a92;--line:#2f2e2b;--soft:#272724;
+--nas:#6fb3d4;--seed:#e8955a;--ok:#6cc68f;--err:#f08b84;--warn:#f2c14e;--warnbg:#3a2f12;--accent:#ecebe6;
+--direct:#6cc68f;--dstream:#6fb3d4;--trans:#f08b84;--tagtext:#141413}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit;text-decoration:none}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+padding:16px;max-width:1200px;margin:0 auto}
+h1{font-size:20px;margin:0;letter-spacing:-.01em}
+.brand{display:flex;align-items:center;margin:0;color:var(--text);line-height:0}
+.brand svg.logo{display:block;height:34px;width:auto;max-width:100%}
+.status{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--muted)}
+.dot.ok{background:var(--ok)}.dot.err{background:var(--err)}
+nav{display:flex;gap:4px;overflow-x:auto;padding:0 16px;max-width:1200px;margin:0 auto;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;color:var(--muted);font:inherit;padding:10px 12px;cursor:pointer;
+border-bottom:2px solid transparent;white-space:nowrap}
+nav button.on{color:var(--text);border-color:var(--accent);font-weight:600}
+main{max-width:1200px;margin:0 auto;padding:16px}
+section{display:none}section.on{display:block}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select,button.btn{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--line);
+background:var(--card);color:var(--text)}
+button.btn{cursor:pointer}button.small{padding:2px 8px;font-size:12px}
+label.inline{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--muted)}
+.tag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px;color:var(--tagtext);white-space:nowrap}
+.tag.nas{background:var(--nas)}.tag.seedbox{background:var(--seed)}
+.av{width:20px;height:20px;border-radius:50%;object-fit:cover;vertical-align:middle;background:var(--line);flex:none}
+.who{display:inline-flex;gap:6px;align-items:center}
+/* grille d'affiches */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.poster{background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--line);display:block}
+.poster .img{aspect-ratio:2/3;background:var(--line) center/cover no-repeat;position:relative}
+.poster .count{position:absolute;right:6px;top:6px;background:var(--accent);color:var(--bg);font-size:11px;
+font-weight:700;padding:2px 7px;border-radius:99px}
+.poster .meta{padding:8px;font-size:13px}
+.poster .t{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.poster .sub{color:var(--muted);font-size:12px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.poster .s{color:var(--muted);font-size:12px;margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+a.poster:hover{border-color:var(--muted)}
+/* listes */
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+.thumb{width:44px;height:66px;border-radius:6px;background:var(--line) center/cover no-repeat;flex:none;display:block}
+.row .main{flex:1;min-width:0}
+.row .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .s{color:var(--muted);font-size:13px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+/* en cours */
+.banner{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:14px}
+.kpi .big{font-size:26px;font-weight:700;line-height:1.1}
+.kpi .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.stack{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--soft);margin:10px 0}
+.stack i{display:block;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend b{color:var(--text)}
+.sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--muted)}
+.sessions{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px}
+.sess{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sess .top{display:flex;gap:14px;padding:12px}
+.sess .pimg{width:96px;aspect-ratio:2/3;border-radius:8px;background:var(--line) center/cover no-repeat;flex:none;display:block}
+.sess .info{flex:1;min-width:0}
+.sess .t{font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sess .s{color:var(--muted);font-size:13px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px}
+.kv dt{color:var(--muted);text-transform:uppercase;font-size:11px;letter-spacing:.04em;padding-top:2px}
+.kv dd{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.dec{font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;color:var(--tagtext)}
+.dec.direct{background:var(--direct)}.dec.direct_stream{background:var(--dstream)}.dec.transcode{background:var(--trans)}
+.arrow{color:var(--muted)}
+.alert{background:var(--warnbg);color:var(--warn);font-size:13px;padding:8px 12px;border-top:1px solid var(--line)}
+.prog{padding:0 12px 12px}
+.prog .times{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px}
+.progress{height:6px;background:var(--soft);border-radius:3px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--seed)}
+.sess.nas .progress i{background:var(--nas)}
+/* cartes et tableaux */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.card h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.title{max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis}
+td.title a:hover{text-decoration:underline}
+.yr{color:var(--muted);font-size:13px}
+.split{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:8px 0;background:var(--soft)}
+.split i.nas{background:var(--nas)}.split i.seedbox{background:var(--seed)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card)}
+.seg button{font:inherit;font-size:14px;border:0;background:none;color:var(--muted);padding:6px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--accent);color:var(--bg);font-weight:600}
+.spacer{flex:1}
+.totals{display:flex;gap:18px;flex-wrap:wrap;margin:-2px 0 10px;font-size:14px;color:var(--muted)}
+.totals b{color:var(--text);font-size:18px}
+.pill{font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.ok{border-color:var(--ok);color:var(--ok)}
+.avs{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap}
+.meter{height:5px;background:var(--soft);border-radius:3px;overflow:hidden;width:90px;display:inline-block;vertical-align:middle}
+.meter i{display:block;height:100%;background:var(--ok)}
+input.search{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);min-width:220px;flex:1;max-width:340px}
+.pager{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+.day{display:flex;gap:10px;align-items:baseline;margin:18px 0 8px;font-weight:700}
+.day small{font-weight:400;color:var(--muted);font-size:13px}
+table.hist td{vertical-align:middle}
+table.hist tr.h{cursor:pointer}table.hist tr.h:hover td{background:var(--soft)}
+table.hist .thumb{width:32px;height:48px}
+table.hist .tt{display:flex;gap:10px;align-items:center;min-width:0}
+table.hist .tt div{min-width:0;overflow:hidden;text-overflow:ellipsis}
+table.hist td.detail{white-space:normal;background:var(--soft);padding:10px 14px}
+.live{color:var(--ok);font-weight:700;font-size:12px}
+/* graphique */
+:root{--u0:#6250d6;--u1:#1baf7a;--u2:#eda100;--u3:#e87ba4;--grid:#e1e0d9;--axis:#c3c2b7}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--u0:#9085e9;--u1:#199e70;--u2:#c98500;--u3:#d55181;--grid:#2c2c2a;--axis:#383835}}
+:root[data-theme=dark]{--u0:#9085e9;--u1:#199e70;--u2:#c98500;--u3:#d55181;--grid:#2c2c2a;--axis:#383835}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{fill:var(--muted);font-size:11px;font-family:inherit}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;
+font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.12);min-width:150px;z-index:2}
+.tip .r{display:flex;justify-content:space-between;gap:14px}.tip b{font-variant-numeric:tabular-nums}
+.empty,.warn{color:var(--muted);padding:20px 0}
+.warn{color:var(--err);padding:8px 0;font-size:13px}
+/* réglages */
+fieldset.card{margin:0;min-width:0}
+fieldset label{display:block;font-size:13px;color:var(--muted);margin-bottom:10px}
+fieldset select,fieldset input:not([type=checkbox]){display:block;width:100%;margin-top:4px;font:inherit;font-size:15px;
+padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+.notif-srv{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.notif-srv label.check{margin:0}
+fieldset label.check{display:flex;gap:8px;align-items:center;color:var(--text)}
+details{margin-top:12px}summary{cursor:pointer;color:var(--muted);font-size:13px;margin-bottom:10px}
+.hint{font-size:13px;color:var(--muted);margin:0 0 10px}
+.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--seed);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+button.primary{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:600;padding:8px 18px}
+.res{font-size:13px}.res.ok{color:var(--ok)}.res.err{color:var(--err)}
+@media (max-width:520px){.sessions{grid-template-columns:1fr}.sess .pimg{width:72px}}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="brand"><svg class="logo" height="34" xmlns="http://www.w3.org/2000/svg" viewBox="8 12 368.1 88" role="img" aria-label="Duo for Tautulli"><title>Duo for Tautulli</title><path fill="#2f8fc4" fill-rule="evenodd" d="M8 62a30 30 0 0 1 60 0a30 30 0 0 1 -60 0ZM29 50Q29 46 32.4 48.1L51.4 60Q54.5 62 51.4 64L32.4 75.9Q29 78 29 74Z"></path><path fill="#2f8fc4" d="M54 12H68V92H54V86.5A30 30 0 0 0 54 37.5Z"></path><path fill="none" stroke="currentColor" stroke-width="16" d="M86 32V64a20 20 0 0 0 40 0V32"></path><path fill="#e8822f" fill-rule="evenodd" d="M142 62a30 30 0 0 1 60 0a30 30 0 0 1 -60 0ZM163 50Q163 46 166.4 48.1L185.4 60Q188.5 62 185.4 64L166.4 75.9Q163 78 163 74Z"></path><path fill="currentColor" opacity="0.75" d="M217.89 92V73.78Q217.89 73.1 217.95 72.41Q218.02 71.71 218.24 71.05Q218.46 70.38 218.98 69.82Q219.57 69.17 220.27 68.89Q220.98 68.61 221.7 68.54Q222.43 68.48 223.09 68.48H225.28V70.85H223.25Q221.98 70.85 221.36 71.46Q220.74 72.08 220.74 73.33V92ZM214.96 77.07V74.72H225.28V77.07ZM235.2 92.48Q232.62 92.48 230.76 91.31Q228.9 90.14 227.89 88.08Q226.88 86.02 226.88 83.34Q226.88 80.62 227.9 78.58Q228.93 76.53 230.8 75.38Q232.67 74.24 235.2 74.24Q237.79 74.24 239.66 75.4Q241.54 76.56 242.54 78.62Q243.54 80.67 243.54 83.34Q243.54 86.05 242.53 88.1Q241.52 90.16 239.65 91.32Q237.78 92.48 235.2 92.48ZM235.2 89.78Q237.89 89.78 239.2 87.98Q240.51 86.19 240.51 83.34Q240.51 80.42 239.18 78.68Q237.86 76.94 235.2 76.94Q233.39 76.94 232.22 77.76Q231.06 78.58 230.48 80.02Q229.9 81.46 229.9 83.34Q229.9 86.26 231.25 88.02Q232.59 89.78 235.2 89.78ZM247.06 92V74.72H249.6V78.9L249.18 78.35Q249.49 77.55 249.98 76.88Q250.46 76.21 251.07 75.78Q251.74 75.23 252.59 74.94Q253.44 74.66 254.32 74.6Q255.2 74.54 255.97 74.72V77.39Q255.07 77.15 254 77.26Q252.93 77.38 252.02 78.05Q251.18 78.64 250.73 79.49Q250.27 80.34 250.1 81.32Q249.92 82.3 249.92 83.33V92ZM271.34 92V71.66H263.49V68.96H282.05V71.66H274.19V92ZM289.52 92.48Q287.58 92.48 286.28 91.77Q284.98 91.06 284.31 89.89Q283.65 88.72 283.65 87.33Q283.65 85.97 284.17 84.97Q284.69 83.97 285.63 83.3Q286.58 82.64 287.89 82.26Q289.12 81.92 290.65 81.67Q292.18 81.42 293.74 81.22Q295.31 81.01 296.67 80.82L295.65 81.41Q295.7 79.1 294.73 78Q293.76 76.9 291.39 76.9Q289.82 76.9 288.65 77.61Q287.47 78.32 286.99 79.92L284.29 79.1Q284.91 76.83 286.7 75.54Q288.5 74.24 291.42 74.24Q293.78 74.24 295.46 75.08Q297.15 75.92 297.89 77.62Q298.26 78.42 298.35 79.35Q298.45 80.29 298.45 81.31V92H295.92V87.86L296.51 88.24Q295.54 90.34 293.78 91.41Q292.03 92.48 289.52 92.48ZM289.95 90.1Q291.49 90.1 292.62 89.54Q293.74 88.99 294.43 88.09Q295.12 87.18 295.33 86.11Q295.57 85.31 295.59 84.33Q295.62 83.34 295.62 82.82L296.61 83.25Q295.22 83.44 293.87 83.62Q292.53 83.79 291.33 83.99Q290.13 84.19 289.17 84.46Q288.46 84.69 287.85 85.04Q287.23 85.39 286.86 85.94Q286.48 86.5 286.48 87.31Q286.48 88.02 286.84 88.66Q287.2 89.3 287.96 89.7Q288.72 90.1 289.95 90.1ZM309.17 92.45Q307.5 92.45 306.31 91.92Q305.12 91.39 304.34 90.51Q303.55 89.63 303.1 88.56Q302.66 87.49 302.47 86.37Q302.29 85.25 302.29 84.27V74.72H305.17V83.38Q305.17 84.59 305.39 85.73Q305.62 86.86 306.15 87.78Q306.69 88.69 307.59 89.22Q308.5 89.74 309.86 89.74Q310.93 89.74 311.81 89.38Q312.69 89.01 313.31 88.28Q313.94 87.55 314.27 86.43Q314.61 85.31 314.61 83.82L316.48 84.4Q316.48 86.9 315.58 88.7Q314.67 90.51 313.03 91.48Q311.39 92.45 309.17 92.45ZM314.93 92V87.38H314.61V74.72H317.47V92ZM331.6 92Q330.06 92.3 328.57 92.25Q327.07 92.19 325.9 91.64Q324.74 91.09 324.13 89.92Q323.62 88.9 323.58 87.85Q323.54 86.8 323.54 85.47V69.92H326.38V85.34Q326.38 86.4 326.41 87.15Q326.43 87.9 326.74 88.45Q327.31 89.47 328.57 89.65Q329.82 89.82 331.6 89.55ZM320.03 77.07V74.72H331.6V77.07ZM341.68 92.45Q340.02 92.45 338.82 91.92Q337.63 91.39 336.85 90.51Q336.06 89.63 335.62 88.56Q335.17 87.49 334.98 86.37Q334.8 85.25 334.8 84.27V74.72H337.68V83.38Q337.68 84.59 337.9 85.73Q338.13 86.86 338.66 87.78Q339.2 88.69 340.1 89.22Q341.01 89.74 342.37 89.74Q343.44 89.74 344.32 89.38Q345.2 89.01 345.82 88.28Q346.45 87.55 346.78 86.43Q347.12 85.31 347.12 83.82L348.99 84.4Q348.99 86.9 348.09 88.7Q347.18 90.51 345.54 91.48Q343.9 92.45 341.68 92.45ZM347.44 92V87.38H347.12V74.72H349.98V92ZM354.78 92V68.48H357.63V92ZM362.75 92V68.48H365.6V92ZM370.72 71.66V68.72H373.57V71.66ZM370.72 92V74.72H373.57V92Z"></path></svg></h1>
+  <div class="status"><span id="status"></span>
+    <button class="btn small" id="lang-btn" title="Français / English">🌐 English</button>
+    <button class="btn small" id="theme-btn" title="Changer de thème">◐ Auto</button></div>
+</header>
+<nav>
+  <button data-tab="activity" class="on">En cours</button>
+  <button data-tab="recent">Récemment ajoutés</button>
+  <button data-tab="libraries">Bibliothèques</button>
+  <button data-tab="history">Historique</button>
+  <button data-tab="stats">Statistiques</button>
+  <button data-tab="settings">⚙ Réglages</button>
+</nav>
+<main>
+  <section id="activity" class="on"><div id="activity-body"></div></section>
+
+  <section id="recent">
+    <div class="bar">
+      <select id="recent-server">
+        <option value="">Tous les serveurs</option><option value="seedbox" data-srv="seedbox">Seedbox</option><option value="nas" data-srv="nas">NAS</option>
+      </select>
+      <select id="recent-kind">
+        <option value="">Films et séries</option><option value="movie">Films</option><option value="show">Séries</option>
+      </select>
+      <label class="inline"><input type="checkbox" id="recent-group" checked> Regrouper les épisodes par série</label>
+    </div>
+    <div id="recent-body"></div>
+    <div class="bar" style="justify-content:center;margin-top:16px"><button class="btn" id="recent-more">Charger plus</button></div>
+  </section>
+
+  <section id="libraries">
+    <div class="bar">
+      <div class="seg" id="lib-views">
+        <button data-view="overview" class="on">Vue d'ensemble</button>
+        <button data-view="watched">Déjà vus</button>
+        <button data-view="unwatched">Jamais regardés</button>
+      </div>
+      <span class="spacer"></span>
+      <span class="res" id="lib-status"></span>
+      <button class="btn small" id="lib-refresh">Actualiser</button>
+    </div>
+    <div id="lib-overview"></div>
+    <div id="lib-watched" hidden>
+      <div class="bar">
+        <div class="seg" id="w-kind"><button data-k="movies" class="on">Films</button><button data-k="seasons">Saisons de séries</button></div>
+        <select id="w-server"><option value="">Tous les serveurs</option><option value="seedbox" data-srv="seedbox">Seedbox</option><option value="nas" data-srv="nas">NAS</option></select>
+        <select id="w-since"><option value="0">Vus à n'importe quelle date</option><option value="90">Vus il y a plus de 3 mois</option>
+          <option value="180">Vus il y a plus de 6 mois</option><option value="365">Vus il y a plus d'un an</option></select>
+        <select id="w-sort"><option value="date">Vus récemment</option><option value="old">Vus il y a longtemps</option><option value="size">Les plus lourds</option><option value="title">Titre</option></select>
+        <label class="inline" id="w-complete-wrap" hidden><input type="checkbox" id="w-complete" checked> Saisons entièrement vues uniquement</label>
+      </div>
+      <div id="w-body"></div>
+    </div>
+    <div id="lib-unwatched" hidden>
+      <div class="bar">
+        <select id="u-server"><option value="">Tous les serveurs</option><option value="nas" data-srv="nas">NAS</option><option value="seedbox" data-srv="seedbox">Seedbox</option></select>
+        <select id="u-kind"><option value="">Films et séries</option><option value="movie">Films</option><option value="show">Séries</option></select>
+        <select id="u-age"><option value="0">Ajoutés à n'importe quelle date</option><option value="30">Ajoutés il y a plus de 30 jours</option>
+          <option value="90" selected>Ajoutés il y a plus de 3 mois</option><option value="365">Ajoutés il y a plus d'un an</option></select>
+        <select id="u-sort"><option value="added">Les plus anciens</option><option value="size">Les plus lourds</option><option value="title">Titre</option></select>
+      </div>
+      <div id="u-body"></div>
+    </div>
+  </section>
+
+  <section id="history">
+    <div class="bar">
+      <input id="h-search" type="search" class="search" placeholder="Rechercher un titre…">
+      <select id="h-server"><option value="">Tous les serveurs</option><option value="seedbox" data-srv="seedbox">Seedbox</option><option value="nas" data-srv="nas">NAS</option></select>
+      <select id="history-user"><option value="">Tous les utilisateurs</option></select>
+      <select id="h-per"><option value="25">25 par page</option><option value="50" selected>50 par page</option><option value="100">100 par page</option></select>
+      <span class="spacer"></span>
+      <div class="pager"><button class="btn small" id="h-prev" aria-label="Page précédente">‹</button><span id="h-page"></span><button class="btn small" id="h-next" aria-label="Page suivante">›</button></div>
+    </div>
+    <div id="history-body"></div>
+  </section>
+
+  <section id="stats">
+    <div class="bar">
+      <select id="stats-days">
+        <option value="7">7 jours</option><option value="30" selected>30 jours</option>
+        <option value="90">90 jours</option><option value="365">1 an</option><option value="0">Depuis toujours</option>
+      </select>
+      <div class="seg" id="stats-type"><button data-t="duration" class="on">Durée</button><button data-t="plays">Lectures</button></div>
+    </div>
+    <div id="stats-chart"></div>
+    <div id="stats-body"></div>
+  </section>
+
+  <section id="settings">
+    <div id="welcome" class="note" hidden>
+      <strong>Bienvenue !</strong> Renseignez vos deux Tautulli ci-dessous, testez-les, puis cliquez sur « Enregistrer ».
+    </div>
+    <form id="settings-form" autocomplete="off">
+      <div class="cards">
+        <fieldset class="card"><h3>Serveur 1 · <span data-srv="nas">NAS</span></h3>
+          <label>Adresse<input name="nas_url" placeholder="ex. : http://192.168.1.20:8181"></label>
+          <label>Clé API<input name="nas_apikey" type="password" data-secret></label>
+          <label>Nom affiché<input name="nas_name"></label>
+          <label class="check"><input type="checkbox" name="nas_verify"> Vérifier le certificat HTTPS</label>
+          <button type="button" class="btn" data-test="nas">Tester la connexion</button> <span class="res" id="test-nas"></span>
+        </fieldset>
+        <fieldset class="card"><h3>Serveur 2 · <span data-srv="seedbox">Seedbox</span></h3>
+          <label>Adresse<input name="seedbox_url" placeholder="ex. : https://exemple.com/tautulli"></label>
+          <label>Clé API<input name="seedbox_apikey" type="password" data-secret></label>
+          <label>Nom affiché<input name="seedbox_name"></label>
+          <label class="check"><input type="checkbox" name="seedbox_verify"> Vérifier le certificat HTTPS</label>
+          <button type="button" class="btn" data-test="seedbox">Tester la connexion</button> <span class="res" id="test-seedbox"></span>
+        </fieldset>
+      </div>
+      <div class="cards">
+        <fieldset class="card"><h3>Notifications iPhone (nouveaux ajouts)</h3>
+          <p class="hint">Sujet ntfy vide = notifications de Duo désactivées.</p>
+          <div class="notif-srv"><span class="hint">Prévenir pour les ajouts sur :</span>
+            <label class="check"><input type="checkbox" name="notify_seedbox"> <span data-srv="seedbox">Seedbox</span></label>
+            <label class="check"><input type="checkbox" name="notify_nas"> <span data-srv="nas">NAS</span></label></div>
+          <p class="hint">Gratuit : installez l'app <b>ntfy</b>, touchez « + » et abonnez-vous au même sujet que ci-dessous. Choisissez un nom long et unique.</p>
+          <label>Sujet ntfy<input name="ntfy_topic" placeholder="ex. : plex-nouveautes-k7f9q2x8m4"></label>
+          <button type="button" class="btn" id="gen-topic">Générer un sujet</button>
+          <details><summary>Options avancées</summary>
+            <label>Serveur ntfy<input name="ntfy_url"></label>
+            <label>Jeton ntfy (si serveur privé)<input name="ntfy_token" type="password" data-secret></label>
+            <label>Pushover : token de l'application<input name="pushover_app_token" type="password" data-secret></label>
+            <label>Pushover : clé utilisateur<input name="pushover_user_key" type="password" data-secret></label>
+            <label>Langue des notifications<select name="notify_lang"><option value="fr">Français</option><option value="en">English</option></select></label>
+            <label>Vérifier toutes les (secondes)<input name="notify_interval" type="number" min="30"></label>
+            <label>Lien ouvert au toucher<input name="click_url" placeholder="ex. : https://app.plex.tv"></label>
+          </details>
+        </fieldset>
+        <fieldset class="card"><h3>Accès au tableau de bord</h3>
+          <p class="hint">Conseillé : un mot de passe protège le tableau de bord et vos clés API. Votre navigateur le demandera après l'enregistrement.</p>
+          <label>Utilisateur<input name="hub_user"></label>
+          <label>Mot de passe<input name="hub_password" type="password" data-secret autocomplete="new-password"></label>
+          <label class="check"><input type="checkbox" id="clear-pwd"> Supprimer le mot de passe</label>
+          <label class="check"><input type="checkbox" name="public_posters"> Affiches lisibles sans mot de passe</label>
+          <p class="hint">Utile seulement pour afficher les affiches dans Home Assistant. Tout le reste demeure protégé.</p>
+        </fieldset>
+      </div>
+      <div class="bar">
+        <button type="submit" class="btn primary">Enregistrer</button>
+        <span class="res" id="save-res"></span>
+      </div>
+    </form>
+    <p class="hint" id="app-version" style="margin-top:18px;text-align:center"></p>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+// ---------- langue (français / anglais), comme l'éditeur LetraTag
+let LANG = (() => { try { const v = localStorage.getItem("duo-lang"); if (v === "fr" || v === "en") return v; } catch {}
+  return (navigator.language || "fr").toLowerCase().startsWith("fr") ? "fr" : "en"; })();
+const L = (fr, en) => LANG === "en" ? en : fr;
+const LOC = () => LANG === "en" ? "en-US" : "fr-FR";
+const STATIC_EN = {"Accès au tableau de bord": "Dashboard access", "Actualiser": "Refresh", "Adresse": "Address", "Affiches lisibles sans mot de passe": "Posters readable without password", "Ajoutés il y a plus d'un an": "Added more than a year ago", "Ajoutés il y a plus de 3 mois": "Added more than 3 months ago", "Ajoutés il y a plus de 30 jours": "Added more than 30 days ago", "Ajoutés à n'importe quelle date": "Added at any time", "Bibliothèques": "Libraries", "Bienvenue !": "Welcome!", "Changer de thème": "Change theme", "Charger plus": "Load more", "Clé API": "API key", "Conseillé : un mot de passe protège le tableau de bord et vos clés API. Votre navigateur le demandera après l'enregistrement.": "Recommended: a password protects the dashboard and your API keys. Your browser will ask for it after saving.", "Depuis toujours": "All time", "Durée": "Duration", "Déjà vus": "Watched", "En cours": "Now playing", "Enregistrer": "Save", "Films": "Movies", "Films et séries": "Movies and shows", "Gratuit : installez l'app": "Free: install the", "Générer un sujet": "Generate a topic", ", touchez « + » et abonnez-vous au même sujet que ci-dessous. Choisissez un nom long et unique.": "app, tap “+” and subscribe to the same topic as below. Pick a long, unique name.", "Historique": "History", "Jamais regardés": "Never watched", "Jeton ntfy (si serveur privé)": "ntfy token (private server)", "Lectures": "Plays", "Les plus anciens": "Oldest first", "Les plus lourds": "Largest first", "Lien ouvert au toucher": "Link opened on tap", "Mot de passe": "Password", "Nom affiché": "Display name", "Options avancées": "Advanced options", "Page précédente": "Previous page", "Page suivante": "Next page", "Pushover : clé utilisateur": "Pushover: user key", "Pushover : token de l'application": "Pushover: app token", "Rechercher un titre…": "Search a title…", "Regrouper les épisodes par série": "Group episodes by show", "Renseignez vos deux Tautulli ci-dessous, testez-les, puis cliquez sur « Enregistrer ».": "Enter your two Tautulli below, test them, then click “Save”.", "Récemment ajoutés": "Recently added", "Saisons de séries": "Show seasons", "Saisons entièrement vues uniquement": "Fully watched seasons only", "Serveur 1 ·": "Server 1 ·", "Serveur 2 ·": "Server 2 ·", "Serveur ntfy": "ntfy server", "Statistiques": "Statistics", "Sujet ntfy": "ntfy topic", "Supprimer le mot de passe": "Remove the password", "Séries": "Shows", "Tester la connexion": "Test connection", "Titre": "Title", "Tous les serveurs": "All servers", "Tous les utilisateurs": "All users", "Utile seulement pour afficher les affiches dans Home Assistant. Tout le reste demeure protégé.": "Only useful to show posters in Home Assistant. Everything else stays protected.", "Utilisateur": "User", "Vue d'ensemble": "Overview", "Vus il y a longtemps": "Watched long ago", "Vus il y a plus d'un an": "Watched more than a year ago", "Vus il y a plus de 3 mois": "Watched more than 3 months ago", "Vus il y a plus de 6 mois": "Watched more than 6 months ago", "Vus récemment": "Recently watched", "Vus à n'importe quelle date": "Watched at any time", "Vérifier le certificat HTTPS": "Check the HTTPS certificate", "Vérifier toutes les (secondes)": "Check every (seconds)", "⚙ Réglages": "⚙ Settings", "1 an": "1 year", "30 jours": "30 days", "7 jours": "7 days", "90 jours": "90 days", "25 par page": "25 per page", "50 par page": "50 per page", "100 par page": "100 per page", "Langue des notifications": "Notification language", "Notifications iPhone (nouveaux ajouts)": "iPhone notifications (new additions)", "Sujet ntfy vide = notifications de Duo désactivées.": "Empty ntfy topic = Duo notifications turned off.", "Prévenir pour les ajouts sur :": "Notify for additions on:", "ex. : http://192.168.1.20:8181": "e.g. http://192.168.1.20:8181", "ex. : https://exemple.com/tautulli": "e.g. https://example.com/tautulli", "ex. : plex-nouveautes-k7f9q2x8m4": "e.g. plex-new-k7f9q2x8m4", "ex. : https://app.plex.tv": "e.g. https://app.plex.tv"};
+const staticNodes = [];
+function collectStatic(){
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) { const k = n.nodeValue.trim(); if (k && k in STATIC_EN) staticNodes.push([n, n.nodeValue, k]); }
+  document.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el => ["placeholder", "title", "aria-label"].forEach(a => {
+    const v = el.getAttribute(a); if (v && v in STATIC_EN) staticNodes.push([el, v, v, a]); }));
+}
+function applyStatic(){
+  document.documentElement.lang = LANG;
+  for (const [n, orig, k, attr] of staticNodes) {
+    const val = LANG === "en" ? orig.replace(k, STATIC_EN[k]) : orig;
+    if (attr) n.setAttribute(attr, val); else n.nodeValue = val;
+  }
+  $("#lang-btn").textContent = LANG === "en" ? "🌐 Français" : "🌐 English";
+}
+// Messages renvoyés par le serveur (toujours en français) traduits à l'affichage
+const SRV_EN = [["L'adresse a changé : saisissez de nouveau la clé API", "The address changed: enter the API key again"],
+  ["L'adresse a changé : saisissez de nouveau le jeton ntfy", "The address changed: enter the ntfy token again"],
+  ["L'adresse a changé : saisissez de nouveau la clé API", "The address changed: enter the API key again"],
+  ["Adresse et clé API nécessaires", "Address and API key required"],
+  ["Clé API refusée (vérifiez la clé et que « Enable API » est coché)", "API key refused (check the key and that \u201cEnable API\u201d is ticked)"],
+  ["Aucun service de notification configuré dans les Réglages", "No notification service set up in Settings"],
+  ["Aucun Tautulli configuré", "No Tautulli set up"], ["Requête refusée", "Request refused"], ["serveur inconnu", "unknown server"],
+  ["Erreur interne : voir le journal du conteneur", "Internal error: see the container log"],
+  ["Détail indisponible : ", "Details unavailable: "], ["Échec de l'envoi : ", "Sending failed: "],
+  [" : détail des séries de ", ": show details of "], [" : historique", ": history"], [" : ", ": "]];
+const srvMsg = m => { m = String(m ?? ""); if (LANG !== "en") return m;
+  if (m.startsWith("L'adresse a changé : saisissez de nouveau la clé API")) return m.replace(/^L'adresse a changé : saisissez de nouveau la clé API/, "The address changed: enter the API key again");
+  for (const [f, e] of SRV_EN) m = m.split(f).join(e); return m; };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pl = (n, word, plural) => `${n} ${n > 1 ? (plural || word + "s") : word}`;
+const tag = (k, n, title) => `<span class="tag ${esc(k)}" ${title ? `title="${esc(title)}"` : ""}>${esc(n)}</span>`;
+const bg = u => u ? `style="background-image:url('${esc(u)}')"` : "";
+const av = u => u ? `<img class="av" src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
+const who = (name, thumb) => `<span class="who">${av(thumb)}${esc(name)}</span>`;
+const link = (url, inner, cls = "") => url ? `<a href="${esc(url)}" target="_blank" rel="noopener" class="${cls}" title="${L("Ouvrir dans Plex", "Open in Plex")}">${inner}</a>` : inner;
+const dur = s => { s = +s || 0; const h = Math.floor(s/3600), m = Math.round((s%3600)/60);
+  return h ? `${h} h ${String(m).padStart(2,"0")}` : `${m} min`; };
+const clock = s => { s = Math.max(0, +s || 0); const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), x = s%60;
+  return (h ? h + ":" + String(m).padStart(2,"0") : m) + ":" + String(x).padStart(2,"0"); };
+const hhmm = ts => new Date(ts*1000).toLocaleTimeString(LOC(), {hour:"2-digit", minute:"2-digit", hour12: false});
+const mbps = kbps => (kbps/1000).toLocaleString(LOC(), {maximumFractionDigits: 1}) + " Mb/s";
+const when = ts => { if (!ts) return ""; const d = new Date(ts*1000), diff = (Date.now()-d)/1000;
+  if (diff < 3600) return L(`il y a ${Math.max(1, Math.round(diff/60))} min`, `${Math.max(1, Math.round(diff/60))} min ago`);
+  if (diff < 86400) return L(`il y a ${Math.round(diff/3600)} h`, `${Math.round(diff/3600)} h ago`);
+  return d.toLocaleDateString(LOC(), {day:"numeric", month:"short", year: diff > 300*86400 ? "numeric" : undefined}) + " " + hhmm(ts); };
+const errs = e => Object.entries(e || {}).map(([k,v]) => `<div class="warn">⚠ ${esc(SRV[k] || k)} ${L("injoignable :", "unreachable:")} ${esc(srvMsg(v))}</div>`).join("");
+async function api(path){ const r = await fetch(path);
+  if (!r.ok) { const t = await r.text(); let m = t; try { m = JSON.parse(t).detail || t; } catch {} throw new Error(srvMsg(m)); }
+  return r.json(); }
+function fail(el, e){ el.innerHTML = `<div class="warn">${L("Erreur :", "Error:")} ${esc(e.message)}</div>`; }
+let plexNames = {};
+const SRV = {nas: "NAS", seedbox: "Seedbox"};
+function setNames(list){  // noms choisis dans les réglages, affichés partout
+  list.forEach(([k, n]) => { if (k in SRV && n) SRV[k] = n; });
+  document.querySelectorAll("[data-srv]").forEach(x => x.textContent = SRV[x.dataset.srv]);
+}
+const srvTitle = k => plexNames[k] ? L("Serveur Plex : ", "Plex server: ") + plexNames[k] : "";
+
+// ---------- thème
+const THEMES_ = () => [["", "◐ Auto"], ["light", L("☀ Clair", "☀ Light")], ["dark", L("☾ Sombre", "☾ Dark")]];
+function applyTheme(t){
+  if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  $("#theme-btn").textContent = THEMES_().find(x => x[0] === t)[1];
+  try { t ? localStorage.setItem("hub-theme", t) : localStorage.removeItem("hub-theme"); } catch {}
+}
+$("#theme-btn").onclick = () => {
+  const cur = document.documentElement.dataset.theme || "";
+  const TH = THEMES_(); applyTheme(TH[(TH.findIndex(x => x[0] === cur) + 1) % TH.length][0]);
+};
+collectStatic(); applyStatic();
+applyTheme(document.documentElement.dataset.theme || "");
+$("#lang-btn").onclick = () => {
+  LANG = LANG === "en" ? "fr" : "en";
+  try { localStorage.setItem("duo-lang", LANG); } catch {}
+  applyStatic(); applyTheme(document.documentElement.dataset.theme || "");
+  const cur = (document.querySelector("nav button.on") || {}).dataset?.tab || "activity";
+  Object.keys(loaded).forEach(k => delete loaded[k]); loadStatus(); showTab(cur);
+};
+
+// ---------- onglets
+const loaded = {};
+function showTab(name){
+  document.querySelectorAll("nav button, section").forEach(x => x.classList.remove("on"));
+  $(`nav button[data-tab="${name}"]`).classList.add("on"); $("#" + name).classList.add("on");
+  if (!loaded[name]) { loaded[name] = true; loaders[name](); }
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+// ---------- état des serveurs
+let configured = true;
+async function loadStatus(){
+  try {
+    const d = await api("api/servers");
+    configured = d.configured;
+    if (d.version) { $("#app-version").textContent = "Duo for Tautulli v" + d.version; $("h1.brand").title = "v" + d.version; }
+    d.servers.forEach(s => { if (s.plex_name) plexNames[s.key] = s.plex_name; });
+    const n = d.notifications;
+    setNames(d.servers.map(s => [s.key, s.name]));
+    $("#status").innerHTML = d.servers.map(s =>
+      `<span title="${esc(s.error || "")}"><span class="dot ${s.ok ? "ok" : "err"}"></span>${esc(s.name)}${s.plex_name ? ` <span style="opacity:.7">· ${esc(s.plex_name)}</span>` : ""}</span>`).join(" ")
+      + ` <span title="${esc(n.last_error || "")}"><span class="dot ${n.enabled ? (n.last_error ? "err" : "ok") : ""}"></span>Notifications</span>`
+      + (n.enabled ? ` <button class="btn small" id="test-notif">${L("Tester", "Test")}</button>` : "");
+    const t = $("#test-notif");
+    if (t) t.onclick = async () => { t.disabled = true;
+      try { const r = await fetch("api/test-notification", {method: "POST", headers: {"X-Requested-With": "tautulli-duo"}});
+        t.textContent = r.ok ? L("Envoyée ✓", "Sent ✓") : L("Échec", "Failed"); } catch { t.textContent = L("Échec", "Failed"); } };
+  } catch (e) { $("#status").textContent = L("Duo for Tautulli injoignable", "Duo for Tautulli unreachable"); }
+}
+
+// ---------- en cours
+const DEC_ = () => ({direct: "Direct", direct_stream: "Direct stream", transcode: L("Transcodage", "Transcode")});
+const STREAM_DEC = {transcode: "transcodage", copy: "copie", "direct play": "direct", "": ""};
+function flow(o){
+  if (!o || (!o.src && !o.dst)) return "–";
+  if (LANG === "en") o = {...o, src: String(o.src || "").replace("Stéréo", "Stereo"), dst: String(o.dst || "").replace("Stéréo", "Stereo")};
+  const converted = o.decision === "transcode" || (!o.decision && o.dst && o.dst !== o.src);
+  if (!converted || !o.dst || o.dst === o.src) return `${esc(o.src || o.dst)} <span class="arrow">· ${o.decision === "copy" ? L("copie", "copy") : "direct"}</span>`;
+  return `${esc(o.src)} <span class="arrow">→</span> <b>${esc(o.dst)}</b>`;
+}
+function sessionCard(s){
+  const state = s.state === "paused" ? L("⏸ En pause", "⏸ Paused") : s.state === "buffering" ? L("⏳ Chargement", "⏳ Buffering") : L("▶ Lecture", "▶ Playing");
+  const speed = s.decision === "transcode" && s.speed ? ` · ${L("vitesse", "speed")} ${esc(s.speed)}${s.hw ? L(" · matériel", " · hardware") : ""}` : "";
+  return `<div class="sess ${esc(s.server)}">
+    <div class="top">
+      ${link(s.plex_url, `<span class="pimg" ${bg(s.poster)}></span>`)}
+      <div class="info">
+        <div class="t" title="${esc(s.title)}">${link(s.plex_url, esc(s.title))}</div>
+        <div class="s">${tag(s.server, s.server_name, srvTitle(s.server))}${who(s.user, s.user_thumb)}<span>${state}</span></div>
+        <dl class="kv">
+          ${s.product || s.player ? `<dt>${L("Lecteur", "Player")}</dt><dd>${esc([s.product, s.player].filter(Boolean).join(" · "))}</dd>` : ""}
+          <dt>${L("Flux", "Stream")}</dt><dd><span class="dec ${esc(s.decision)}">${esc(DEC_()[s.decision] || s.decision || "?")}</span>${speed}</dd>
+          ${s.quality ? `<dt>${L("Qualité", "Quality")}</dt><dd>${esc(s.quality)}</dd>` : ""}
+          <dt>${L("Vidéo", "Video")}</dt><dd title="${esc(s.video.src)} → ${esc(s.video.dst)}">${flow(s.video)}</dd>
+          <dt>Audio</dt><dd title="${esc(s.audio.src)} → ${esc(s.audio.dst)}">${flow(s.audio)}</dd>
+          <dt>${L("Conteneur", "Container")}</dt><dd>${s.container.dst && s.container.dst !== s.container.src ? `${esc(s.container.src)} <span class="arrow">→</span> ${esc(s.container.dst)}` : esc(s.container.src || "–")}</dd>
+          ${s.subtitle ? `<dt>${L("Sous-titres", "Subtitles")}</dt><dd>${esc(s.subtitle.lang || L("oui", "yes"))}${s.subtitle.decision === "burn" ? L(" · incrustés", " · burned in") : ""}</dd>` : ""}
+          <dt>${L("Réseau", "Network")}</dt><dd>${s.location === "lan" ? L("Local", "Local") : s.location === "wan" ? L("Extérieur", "Remote") : esc(s.location || "–")}${s.bandwidth ? " · " + mbps(s.bandwidth) : ""}</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="prog">
+      <div class="times"><span>${s.duration ? `${clock(s.offset)} / ${clock(s.duration)}` : ""}</span><span>${[s.eta ? L("fin vers ", "ends at ") + hhmm(s.eta) : "", s.progress + " %"].filter(Boolean).join(" · ")}</span></div>
+      <div class="progress"><i style="width:${s.progress}%"></i></div>
+    </div>
+    ${s.alert_4k ? `<div class="alert">⚠ ${L(`<b>Transcodage 4K</b> : la vidéo ${esc(s.video.src)} est convertie en ${esc(s.video.dst)}, ce qui sollicite beaucoup ${esc(s.server_name)}. Un lecteur compatible 4K (app Plex sur TV, Apple TV…) lirait le fichier en direct.`, `<b>4K transcode</b>: the ${esc(s.video.src)} video is converted to ${esc(s.video.dst)}, which puts a heavy load on ${esc(s.server_name)}. A 4K-capable player (Plex app on a TV, Apple TV…) would play the file directly.`)}</div>` : ""}
+  </div>`;
+}
+async function loadActivity(){
+  const el = $("#activity-body");
+  try {
+    const d = await api("api/activity"), t = d.totals, tot = t.streams || 1;
+    const banner = `<div class="banner">
+      <div class="card kpi"><div class="lbl">${L("Lectures en cours", "Now playing")}</div><div class="big">${t.streams}</div>
+        <div class="stack">${[["direct","--direct"],["direct_stream","--dstream"],["transcode","--trans"]].map(([k,c]) =>
+          `<i style="width:${t[k]/tot*100}%;background:var(${c})"></i>`).join("")}</div>
+        <div class="legend"><span><span class="sw" style="background:var(--direct)"></span>Direct <b>${t.direct}</b></span>
+          <span><span class="sw" style="background:var(--dstream)"></span>Direct stream <b>${t.direct_stream}</b></span>
+          <span><span class="sw" style="background:var(--trans)"></span>${L("Transcodage", "Transcode")} <b>${t.transcode}</b></span></div>
+        <div class="chips">${Object.entries(t.by_server).map(([k,v]) => `<span class="chip" title="${esc(v.plex_name || "")}">${esc(v.name)}${L(" : ", ": ")}${v.streams}</span>`).join("")}</div>
+      </div>
+      <div class="card kpi"><div class="lbl">${L("Bande passante", "Bandwidth")}</div><div class="big">${mbps(t.bandwidth)}</div>
+        <div class="stack"><i style="width:${t.bandwidth ? t.lan/t.bandwidth*100 : 0}%;background:var(--nas)"></i><i style="width:${t.bandwidth ? t.wan/t.bandwidth*100 : 0}%;background:var(--seed)"></i></div>
+        <div class="legend"><span><span class="sw" style="background:var(--nas)"></span>Local <b>${mbps(t.lan)}</b></span>
+          <span><span class="sw" style="background:var(--seed)"></span>${L("Extérieur", "Remote")} <b>${mbps(t.wan)}</b></span></div>
+      </div>
+    </div>`;
+    el.innerHTML = errs(d.errors) + banner + (d.sessions.length
+      ? `<div class="sessions">${d.sessions.map(sessionCard).join("")}</div>`
+      : `<div class="empty">${L("Personne ne regarde en ce moment.", "Nobody is watching right now.")}</div>`);
+  } catch (e) { fail(el, e); }
+}
+
+// ---------- récemment ajoutés
+let recentData = [], recentCount = 60;
+function groupRecent(items){
+  const out = [], idx = {};
+  for (const i of items) {
+    if (i.kind !== "show") { out.push({...i, n: 1}); continue; }
+    const key = i.server + "|" + i.show;
+    if (key in idx) { const g = out[idx[key]]; g.n++; g.children.push(i); continue; }
+    idx[key] = out.length;
+    out.push({...i, n: 1, children: [i], grouped: true});
+  }
+  return out;
+}
+function recentCard(i){
+  if (i.grouped && i.n > 1) {
+    const list = i.children.map(c => c.title.replace(i.show + " — ", "")).join("\n");
+    return link(i.show_url || i.plex_url, `<div class="img" ${bg(i.show_poster || i.poster)}><span class="count">${i.n}</span></div><div class="meta">
+      <div class="t" title="${esc(i.show)}">${esc(i.show)}</div><div class="sub" title="${esc(list)}">${pl(i.n, L("nouvel épisode", "new episode"), L("nouveaux épisodes", "new episodes"))}</div>
+      <div class="s">${tag(i.server, i.server_name, srvTitle(i.server))}<span>${when(i.added_at)}</span></div></div>`, "poster");
+  }
+  const isShow = i.kind === "show" && i.show;
+  const title = isShow ? i.show : i.title, sub = isShow ? i.title.replace(i.show + " — ", "") : "";
+  return link(i.plex_url, `<div class="img" ${bg(isShow ? (i.show_poster || i.poster) : i.poster)}></div><div class="meta">
+    <div class="t" title="${esc(i.title)}">${esc(title)}</div>${sub ? `<div class="sub" title="${esc(sub)}">${esc(sub)}</div>` : ""}
+    <div class="s">${tag(i.server, i.server_name, srvTitle(i.server))}<span>${when(i.added_at)}</span></div></div>`, "poster");
+}
+function renderRecent(){
+  const srv = $("#recent-server").value, kind = $("#recent-kind").value;
+  let items = recentData.filter(i => (!srv || i.server === srv) && (!kind || i.kind === kind));
+  if ($("#recent-group").checked) items = groupRecent(items);
+  const body = $("#recent-body");
+  body.innerHTML = items.length ? `<div class="grid">${items.map(i => i.plex_url || i.show_url ? recentCard(i) : `<div class="poster">${recentCard(i)}</div>`).join("")}</div>` : `<div class="empty">${L("Rien de récent.", "Nothing recent.")}</div>`;
+  $("#recent-more").hidden = recentCount >= 300 || recentData.length < recentCount - 5;
+}
+async function loadRecent(){
+  try { const d = await api(`api/recent?count=${recentCount}`); recentData = d.items; renderRecent();
+    $("#recent-body").insertAdjacentHTML("afterbegin", errs(d.errors));
+  } catch (e) { fail($("#recent-body"), e); }
+}
+["#recent-server", "#recent-kind", "#recent-group"].forEach(s => $(s).onchange = renderRecent);
+$("#recent-more").onclick = () => { recentCount = Math.min(300, recentCount + 60); $("#recent-more").textContent = L("Chargement…", "Loading…");
+  loadRecent().then(() => $("#recent-more").textContent = L("Charger plus", "Load more")); };
+
+// ---------- historique
+async function loadUsers(){
+  try { const d = await api("api/users");
+    $("#history-user").innerHTML = `<option value="">${L("Tous les utilisateurs", "All users")}</option>` +
+      d.users.map(u => `<option value="${u.user_id}">${esc(u.name)}</option>`).join("");
+  } catch {}
+}
+let hPage = 1, hTimer = null;
+const DEC_SHORT_ = () => ({direct: "Direct", direct_stream: "Direct stream", transcode: L("Transcodage", "Transcode")});
+const dayLabel = ts => { const d = new Date(ts * 1000), t = new Date(); const y = new Date(); y.setDate(t.getDate() - 1);
+  if (d.toDateString() === t.toDateString()) return L("Aujourd'hui", "Today");
+  if (d.toDateString() === y.toDateString()) return L("Hier", "Yesterday");
+  const l = d.toLocaleDateString(LOC(), {weekday: "long", day: "numeric", month: "long", year: d.getFullYear() !== t.getFullYear() ? "numeric" : undefined});
+  return l.charAt(0).toUpperCase() + l.slice(1); };
+function histRow(r, i){
+  return `<tr class="h" data-i="${i}">
+    <td><div class="tt">${link(r.plex_url, `<span class="thumb" ${bg(r.poster)}></span>`)}<div title="${esc(r.title)}"><b>${esc(r.title)}</b></div></div></td>
+    <td>${tag(r.server, r.server_name, srvTitle(r.server))}</td>
+    <td>${who(r.user, r.user_thumb)}</td>
+    <td class="n">${r.started ? hhmm(r.started) : "–"}</td>
+    <td class="n">${r.active ? `<span class="live">${L("EN COURS", "LIVE")}</span>` : r.stopped ? hhmm(r.stopped) : "–"}</td>
+    <td class="n">${dur(r.duration)}</td>
+    <td class="n">${r.paused >= 60 ? dur(r.paused) : r.paused ? r.paused + " s" : "–"}</td>
+    <td class="n">${r.watched ? L("✓ vu", "✓ watched") : r.percent + " %"}</td>
+    <td>${esc(r.player || "")}</td>
+    <td>${r.decision ? `<span class="dec ${esc(r.decision)}">${esc(DEC_SHORT_()[r.decision] || r.decision)}</span>` : ""}</td>
+  </tr>`;
+}
+let hRows = [];
+async function loadHistory(){
+  const el = $("#history-body"); el.innerHTML = `<div class="empty">${L("Chargement…", "Loading…")}</div>`;
+  const q = new URLSearchParams({page: hPage, per_page: $("#h-per").value});
+  if ($("#history-user").value) q.set("user_id", $("#history-user").value);
+  if ($("#h-server").value) q.set("server", $("#h-server").value);
+  if ($("#h-search").value.trim()) q.set("search", $("#h-search").value.trim());
+  try {
+    const d = await api("api/history?" + q); hRows = d.rows;
+    $("#h-page").textContent = `Page ${d.page} / ${d.pages}` + (d.capped ? L(" (3 000 dernières)", " (last 3,000)") : "");
+    $("#h-prev").disabled = d.page <= 1; $("#h-next").disabled = d.page >= d.pages;
+    if (!d.rows.length) { el.innerHTML = errs(d.errors) + `<div class="empty">${L("Aucune lecture.", "No plays.")}</div>`; return; }
+    const groups = [];
+    d.rows.forEach((r, i) => { const k = new Date((r.started || r.date) * 1000).toDateString();
+      if (!groups.length || groups[groups.length - 1].k !== k) groups.push({k, ts: r.started || r.date, rows: []});
+      groups[groups.length - 1].rows.push([r, i]); });
+    el.innerHTML = errs(d.errors) + `<div class="hint">${L(`${pl(d.total, "lecture")} au total · cliquez sur une ligne pour le détail technique`, `${pl(d.total, "play")} in total · click a row for technical details`)}</div>` + groups.map(g => `
+      <div class="day">${esc(dayLabel(g.ts))}<small>${pl(g.rows.length, L("lecture", "play"))} · ${dur(g.rows.reduce((a, [r]) => a + r.duration, 0))}</small></div>
+      <div class="card scroll" style="padding:4px 8px"><table class="hist">
+        <tr><th>${L("Titre", "Title")}</th><th>${L("Serveur", "Server")}</th><th>${L("Utilisateur", "User")}</th><th class="n">${L("Début", "Start")}</th><th class="n">${L("Fin", "End")}</th><th class="n">${L("Durée", "Duration")}</th><th class="n">Pause</th><th class="n">${L("Progression", "Progress")}</th><th>${L("Lecteur", "Player")}</th><th>${L("Flux", "Stream")}</th></tr>
+        ${g.rows.map(([r, i]) => histRow(r, i)).join("")}
+      </table></div>`).join("");
+    el.querySelectorAll("tr.h").forEach(tr => tr.onclick = ev => { if (ev.target.closest("a")) return; toggleDetail(tr); });
+  } catch (e) { fail(el, e); }
+}
+async function toggleDetail(tr){
+  const next = tr.nextElementSibling;
+  if (next && next.classList.contains("det")) { next.remove(); return; }
+  const r = hRows[+tr.dataset.i], row = document.createElement("tr");
+  row.className = "det"; row.innerHTML = `<td colspan="10" class="detail">${L("Chargement du détail…", "Loading details…")}</td>`;
+  tr.after(row);
+  if (r.row_id == null || r.row_id === "") { row.firstChild.textContent = L("Détail indisponible pour cette lecture.", "No details for this play."); return; }
+  try {
+    const d = await api(`api/history/detail?server=${encodeURIComponent(r.server)}&row_id=${encodeURIComponent(r.row_id)}`);
+    row.firstChild.innerHTML = `<dl class="kv">
+      <dt>${L("Lecteur", "Player")}</dt><dd>${esc([r.product, r.player, r.platform].filter(Boolean).join(" · ")) || "–"}</dd>
+      <dt>${L("Flux", "Stream")}</dt><dd><span class="dec ${esc(d.decision)}">${esc(DEC_()[d.decision] || d.decision || "?")}</span>${d.hw ? L(" · matériel", " · hardware") : ""}${d.bitrate ? " · " + mbps(d.bitrate) : ""}</dd>
+      ${d.quality ? `<dt>${L("Qualité", "Quality")}</dt><dd>${esc(d.quality)}</dd>` : ""}
+      <dt>${L("Vidéo", "Video")}</dt><dd>${flow(d.video)}</dd><dt>Audio</dt><dd>${flow(d.audio)}</dd>
+      <dt>${L("Conteneur", "Container")}</dt><dd>${d.container.dst && d.container.dst !== d.container.src ? `${esc(d.container.src)} <span class="arrow">→</span> ${esc(d.container.dst)}` : esc(d.container.src || "–")}</dd>
+      ${d.subtitle ? `<dt>${L("Sous-titres", "Subtitles")}</dt><dd>${esc(d.subtitle.lang || L("oui", "yes"))}${d.subtitle.decision === "burn" ? L(" · incrustés", " · burned in") : ""}</dd>` : ""}
+      <dt>${L("Réseau", "Network")}</dt><dd>${r.location === "lan" ? L("Local", "Local") : r.location === "wan" ? L("Extérieur", "Remote") : esc(r.location || "–")}</dd>
+    </dl>${d.alert_4k ? `<div class="alert" style="margin-top:8px;border-radius:6px">⚠ ${L("Transcodage 4K pendant cette lecture.", "4K transcode during this play.")}</div>` : ""}`;
+  } catch (e) { row.firstChild.textContent = L("Détail indisponible : ", "Details unavailable: ") + e.message; }
+}
+const resetHistory = () => { hPage = 1; loadHistory(); };
+$("#history-user").onchange = resetHistory; $("#h-server").onchange = resetHistory; $("#h-per").onchange = resetHistory;
+$("#h-search").oninput = () => { clearTimeout(hTimer); hTimer = setTimeout(resetHistory, 400); };
+$("#h-prev").onclick = () => { if (hPage > 1) { hPage--; loadHistory(); window.scrollTo(0, 0); } };
+$("#h-next").onclick = () => { hPage++; loadHistory(); window.scrollTo(0, 0); };
+
+// ---------- statistiques
+let statsType = "duration";
+function topTable(title, col, rows, opts = {}){
+  if (!rows.length) return `<div class="card"><h3>${title}</h3><div class="empty">${L("Aucune donnée.", "No data.")}</div></div>`;
+  const cols = opts.popular
+    ? `<th class="n">${L("Personnes", "People")}</th><th class="n">${L("Lectures", "Plays")}</th>`
+    : statsType === "plays" ? `<th class="n">${L("Lectures", "Plays")}</th><th class="n">${L("Durée", "Duration")}</th>` : `<th class="n">${L("Durée", "Duration")}</th><th class="n">${L("Lectures", "Plays")}</th>`;
+  const vals = r => opts.popular ? `<td class="n">${r.users}</td><td class="n">${r.plays}</td>`
+    : statsType === "plays" ? `<td class="n">${r.plays}</td><td class="n">${dur(r.time)}</td>` : `<td class="n">${dur(r.time)}</td><td class="n">${r.plays}</td>`;
+  return `<div class="card"><h3>${title}</h3><table>
+    <tr><th>#</th><th>${col}</th>${cols}<th>${L("Où", "Where")}</th></tr>
+    ${rows.map((r,i) => `<tr><td>${i+1}</td>
+      <td class="title" title="${esc(r.title)}${r.year ? " (" + esc(r.year) + ")" : ""}">${opts.users ? who(r.title, r.thumb) : link(r.plex_url, esc(r.title))}${r.year ? ` <span class="yr">${esc(r.year)}</span>` : ""}</td>
+      ${vals(r)}
+      <td>${(r.server ? [r.server] : Object.keys(r.servers || {})).map(k => tag(k, SRV[k] || k, srvTitle(k))).join(" ")}</td></tr>`).join("")}
+  </table></div>`;
+}
+const PERIOD_LABEL_ = () => ({"7": L("7 jours", "7 days"), "30": L("30 jours", "30 days"), "90": L("90 jours", "90 days"), "365": L("1 an", "1 year"), "0": L("depuis toujours", "all time")});
+document.querySelectorAll("#stats-type button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#stats-type button").forEach(x => x.classList.toggle("on", x === b));
+  statsType = b.dataset.t; loadStats(false);
+});
+
+// graphique : temps par jour et par utilisateur (barres empilées)
+const UCOL = i => i < 4 ? `var(--u${i})` : "var(--muted)";
+function niceStep(max){ const h = max / 3600, steps = [0.5, 1, 2, 3, 4, 6, 8, 12, 24, 48, 72, 120];
+  const st = steps.find(x => h / x <= 5) || Math.ceil(h / 5); return st * 3600; }
+function renderChart(d){
+  const box = $("#stats-chart");
+  if (!d.users.length) { box.innerHTML = `<div class="card" style="margin-bottom:14px"><h3>${L("Temps de visionnage par jour", "Watch time per day")}</h3><div class="empty">${L("Aucune lecture sur la période.", "No plays in this period.")}</div></div>`; return; }
+  // au-delà de 90 jours : une barre par semaine
+  let labels = d.dates, series = d.users.map(u => u.values), weekly = d.dates.length > 90;
+  if (weekly) {
+    const nl = [], ns = series.map(() => []);
+    for (let i = 0; i < d.dates.length; i += 7) { nl.push(d.dates[i]); series.forEach((v, k) => ns[k].push(v.slice(i, i + 7).reduce((a, b) => a + b, 0))); }
+    labels = nl; series = ns;
+  }
+  const n = labels.length, totals = labels.map((_, i) => series.reduce((a, v) => a + v[i], 0));
+  const max = Math.max(...totals, 3600), step = niceStep(max), top = Math.ceil(max / step) * step;
+  const W = Math.max(320, box.clientWidth - 30 || 900), H = 220, LM = 44, R = 8, T = 10, B = 26;
+  const pw = W - LM - R, ph = H - T - B, slot = pw / n, bw = Math.max(2, Math.min(28, slot - Math.max(1, slot * 0.25)));
+  const y = v => T + ph - v / top * ph;
+  let g = "";
+  for (let v = 0; v <= top; v += step) g += `<line x1="${LM}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(${v ? "--grid" : "--axis"})" stroke-width="1"/>
+    <text x="${LM - 6}" y="${y(v) + 4}" text-anchor="end">${v / 3600} h</text>`;
+  const every = Math.ceil(n / Math.max(4, Math.floor(pw / 70)));
+  labels.forEach((dt, i) => { if (i % every) return; const dd = new Date(dt + "T12:00:00");
+    g += `<text x="${LM + slot * i + slot / 2}" y="${H - 8}" text-anchor="middle">${dd.toLocaleDateString(LOC(), {day: "numeric", month: "short"})}</text>`; });
+  labels.forEach((_, i) => {
+    let acc = 0; const x = LM + slot * i + (slot - bw) / 2;
+    d.users.forEach((u, k) => { const v = series[k][i]; if (!v) return;
+      const y1 = y(acc + v), h = Math.max(1, y(acc) - y1 - (acc ? 2 : 0));
+      g += `<rect x="${x}" y="${y1}" width="${bw}" height="${h}" rx="${Math.min(2, bw / 3)}" fill="${UCOL(u.slot)}"/>`; acc += v; });
+    g += `<rect class="hit" data-i="${i}" x="${LM + slot * i}" y="${T}" width="${slot}" height="${ph}" fill="transparent"/>`;
+  });
+  const legend = d.users.map(u => `<span><span class="sw" style="background:${UCOL(u.slot)}"></span>${esc(u.name)} <b>${dur(u.values.reduce((a, b) => a + b, 0))}</b></span>`).join("");
+  box.innerHTML = `<div class="card" style="margin-bottom:14px"><h3>${weekly ? L("Temps de visionnage par semaine · deux serveurs cumulés", "Watch time per week · both servers combined") : L("Temps de visionnage par jour · deux serveurs cumulés", "Watch time per day · both servers combined")}</h3>
+    <div class="legend" style="margin-bottom:8px">${legend}</div>
+    <div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${weekly ? L("Temps de visionnage par semaine et par utilisateur", "Watch time per week and per user") : L("Temps de visionnage par jour et par utilisateur", "Watch time per day and per user")}">${g}</svg><div class="tip" hidden></div></div></div>`;
+  const tip = box.querySelector(".tip"), chart = box.querySelector(".chart"), svg = box.querySelector("svg");
+  svg.querySelectorAll(".hit").forEach(h => {
+    h.onmouseenter = h.onmousemove = ev => { const i = +h.dataset.i, dd = new Date(labels[i] + "T12:00:00");
+      const head = weekly ? L("Semaine du ", "Week of ") + dd.toLocaleDateString(LOC(), {day: "numeric", month: "long"}) : dd.toLocaleDateString(LOC(), {weekday: "long", day: "numeric", month: "long"});
+      tip.innerHTML = `<div style="font-weight:700;margin-bottom:4px">${esc(head)}</div>` + d.users.map((u, k) =>
+        `<div class="r"><span><span class="sw" style="background:${UCOL(u.slot)}"></span>${esc(u.name)}</span><b>${series[k][i] ? dur(series[k][i]) : "–"}</b></div>`).join("")
+        + `<div class="r" style="border-top:1px solid var(--line);margin-top:4px;padding-top:4px"><span>Total</span><b>${dur(totals[i])}</b></div>`;
+      tip.hidden = false; h.setAttribute("fill", "rgba(127,127,127,.08)");
+      const rc = chart.getBoundingClientRect(), x = ev.clientX - rc.left, w = tip.offsetWidth;
+      tip.style.left = Math.min(Math.max(0, x + 12), rc.width - w) + "px"; tip.style.top = "8px"; };
+    h.onmouseleave = () => { tip.hidden = true; h.setAttribute("fill", "transparent"); };
+  });
+}
+async function loadChart(days){
+  try { renderChart(await api(`api/stats/daily?days=${days}`)); }
+  catch (e) { $("#stats-chart").innerHTML = `<div class="warn">${L("Graphique indisponible :", "Chart unavailable:")} ${esc(e.message)}</div>`; }
+}
+async function loadStats(withChart = true){
+  const el = $("#stats-body"); el.innerHTML = `<div class="empty">${L("Calcul en cours…", "Calculating…")}</div>`;
+  const days = $("#stats-days").value, label = PERIOD_LABEL_()[days];
+  if (withChart) { $("#stats-chart").innerHTML = ""; loadChart(days); }
+  try {
+    const d = await api(`api/stats?days=${days}&stats_type=${statsType}`);
+    const tot = d.split.reduce((a, s) => a + s.time, 0);
+    const widths = d.split.map(s => tot ? Math.max(s.time ? 2 : 0, s.time / tot * 100) : 0);
+    const conc = d.concurrent.length ? d.concurrent.map(c => `<div style="margin-bottom:6px">${tag(c.server, c.name, srvTitle(c.server))} <b style="font-size:18px">${c.count}</b> ${c.count > 1 ? L("lectures en même temps", "plays at once") : L("lecture à la fois", "play at a time")}${c.transcodes ? L(` · dont ${c.transcodes} en transcodage`, ` · ${c.transcodes} transcoding`) : ""}${c.date ? ` <span class="yr">· ${when(c.date)}</span>` : ""}</div>`).join("") : `<div class="empty">${L("Aucune donnée.", "No data.")}</div>`;
+    el.innerHTML = errs(d.errors) + `
+    <div class="cards">
+      <div class="card scroll"><h3>${L("Temps de visionnage par utilisateur (deux serveurs cumulés)", "Watch time per user (both servers combined)")}</h3><table>
+        <tr><th>${L("Utilisateur", "User")}</th><th class="n">24 h</th><th class="n">${L("7 j", "7 d")}</th><th class="n">${L("30 j", "30 d")}</th><th class="n">Total</th>
+          <th class="n">${L("Lectures", "Plays")} ${esc(SRV.nas)}<br><span style="font-weight:400">${label}</span></th>
+          <th class="n">${L("Lectures", "Plays")} ${esc(SRV.seedbox)}<br><span style="font-weight:400">${label}</span></th></tr>
+        ${d.watch_time.map(u => `<tr><td>${who(u.name, u.thumb)}</td>
+          ${["1","7","30","0"].map(p => `<td class="n">${dur(u.periods[p].time)}</td>`).join("")}
+          <td class="n">${u.by_server.nas.plays}</td><td class="n">${u.by_server.seedbox.plays}</td></tr>`).join("")}
+      </table></div>
+    </div>
+    <div class="cards">
+      <div class="card"><h3>${L("Répartition entre serveurs", "Split between servers")} · ${label}</h3>
+        <div class="split">${d.split.map((s, i) => `<i class="${esc(s.key)}" style="width:${widths[i]}%"></i>`).join("")}</div>
+        ${d.split.map(s => `<div>${tag(s.key, s.name, srvTitle(s.key))} ${dur(s.time)} · ${pl(s.plays, L("lecture", "play"))}${tot ? ` · ${Math.round(s.time / tot * 100)} %` : ""}</div>`).join("")}
+      </div>
+      <div class="card"><h3>${L("Pic de lectures simultanées", "Peak concurrent plays")} · ${label}</h3>${conc}
+        <p class="hint" style="margin-top:8px">${L("Mesuré par chaque Tautulli, serveur par serveur.", "Measured by each Tautulli, server by server.")}</p></div>
+    </div>
+    <div class="cards">
+      ${topTable(L("Utilisateurs les plus actifs", "Most active users") + " · " + label, L("Utilisateur", "User"), d.tops.top_users, {users: true})}
+      ${topTable(L("Bibliothèques les plus actives", "Most active libraries") + " · " + label, L("Bibliothèque", "Library"), d.libraries)}
+      ${topTable(L("Plateformes", "Platforms") + " · " + label, L("Plateforme", "Platform"), d.tops.top_platforms)}
+    </div>
+    <div class="cards">
+      ${topTable(L("Films les plus regardés", "Most watched movies") + " · " + label, L("Film", "Movie"), d.tops.top_movies)}
+      ${topTable(L("Séries les plus regardées", "Most watched shows") + " · " + label, L("Série", "Show"), d.tops.top_tv)}
+    </div>
+    <div class="cards">
+      ${topTable(L("Films les plus populaires", "Most popular movies") + " · " + label, L("Film", "Movie"), d.tops.popular_movies, {popular: true})}
+      ${topTable(L("Séries les plus populaires", "Most popular shows") + " · " + label, L("Série", "Show"), d.tops.popular_tv, {popular: true})}
+    </div>
+    <p class="hint">${L("« Populaires » = vus par le plus de personnes différentes.", "“Popular” = watched by the most different people.")}</p>`;
+  } catch (e) { fail(el, e); }
+}
+$("#stats-days").onchange = () => loadStats(true);
+window.addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => {
+  if ($("#stats").classList.contains("on")) loadChart($("#stats-days").value); }, 300); });
+
+// ---------- bibliothèques
+const size = b => { b = +b || 0; if (!b) return "–"; const u = LANG === "en" ? ["B","KB","MB","GB","TB"] : ["o","Ko","Mo","Go","To"]; let i = 0;
+  while (b >= 1024 && i < 4) { b /= 1024; i++; } return b.toLocaleString(LOC(), {maximumFractionDigits: i >= 3 ? 1 : 0}) + " " + u[i]; };
+const ago = ts => ts ? when(ts) : L("jamais", "never");
+let libView = "overview", libPoll = null;
+function libStatus(st){
+  const el = $("#lib-status");
+  if (st.running) el.textContent = L("⏳ Inventaire en cours", "⏳ Inventory running") + (st.progress ? L(" : ", ": ") + srvMsg(st.progress) : "") + "…";
+  else if (st.built_at) { const w = when(st.built_at);
+    const rel = Date.now() / 1000 - st.built_at < 86400;
+    el.textContent = L("Inventaire mis à jour ", "Inventory updated ") + (rel ? w : L("le ", "on ") + w) + (st.error ? " · ⚠ " + srvMsg(st.error) : ""); }
+  else el.textContent = L("Inventaire pas encore réalisé", "No inventory yet");
+  el.className = "res" + (st.error ? " err" : "");
+  $("#lib-refresh").disabled = st.running;
+  clearTimeout(libPoll);
+  if (st.running) libPoll = setTimeout(() => loaders.libraries(), 4000);
+}
+document.querySelectorAll("#lib-views button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#lib-views button").forEach(x => x.classList.toggle("on", x === b));
+  libView = b.dataset.view;
+  ["overview","watched","unwatched"].forEach(v => $("#lib-" + v).hidden = v !== libView);
+  loaders.libraries();
+});
+$("#lib-refresh").onclick = async () => {
+  await fetch("api/libraries/refresh", {method: "POST", headers: {"X-Requested-With": "tautulli-duo"}}); setTimeout(() => loaders.libraries(), 800);
+};
+async function loadLibOverview(){
+  const el = $("#lib-overview");
+  try {
+    const d = await api("api/libraries"); libStatus(d.status);
+    const unknown = d.servers.some(s => !s.totals.size_known);
+    el.innerHTML = d.servers.map(s => `<div class="card" style="margin-bottom:14px"><h3>${tag(s.key, s.name, srvTitle(s.key))} ${esc(s.plex_name || "")}</h3>
+      ${s.error ? `<div class="warn">⚠ ${esc(s.error)}</div>` : ""}
+      <div class="totals"><span><b>${s.totals.movies}</b> ${L("films", "movies")}</span><span><b>${s.totals.shows}</b> ${L("séries", "shows")} · ${s.totals.episodes} ${L("épisodes", "episodes")}</span>
+        <span><b>${size(s.totals.size)}</b>${s.totals.size_known ? "" : L(" (partiel)", " (partial)")}</span></div>
+      <div class="scroll"><table><tr><th>${L("Bibliothèque", "Library")}</th><th class="n">${L("Contenu", "Content")}</th><th class="n">${L("Taille", "Size")}</th><th class="n">${L("Lectures", "Plays")}</th><th>${L("Dernière lecture", "Last played")}</th></tr>
+      ${s.libraries.map(l => `<tr><td class="title" title="${esc(l.name)}">${l.type === "movie" ? "🎬" : "📺"} ${esc(l.name)}</td>
+        <td class="n">${l.type === "movie" ? pl(l.count, L("film", "movie")) : `${pl(l.count, L("série", "show"))} · ${pl(l.episodes, L("épisode", "episode"))}`}</td>
+        <td class="n">${l.size == null ? "?" : size(l.size)}</td><td class="n">${l.plays}</td>
+        <td>${l.last_accessed ? when(l.last_accessed) : "–"}</td></tr>`).join("")}</table></div></div>`).join("")
+      + (unknown && !d.status.running ? `<div class="note">${L("Certaines tailles sont inconnues car Tautulli n'a pas encore analysé ces fichiers.", "Some sizes are unknown because Tautulli has not scanned these files yet.")}
+          <button class="btn small" id="lib-sizes">${L("Calculer les tailles", "Calculate sizes")}</button>
+          <span class="hint" style="display:block;margin-top:6px">${L("Peut prendre plusieurs minutes la première fois. Tautulli interroge Plex fichier par fichier.", "Can take several minutes the first time. Tautulli asks Plex file by file.")}</span></div>` : "");
+    const b = $("#lib-sizes");
+    if (b) b.onclick = async () => { b.disabled = true; await fetch("api/libraries/refresh?sizes=true", {method: "POST", headers: {"X-Requested-With": "tautulli-duo"}}); setTimeout(() => loaders.libraries(), 800); };
+  } catch (e) { fail(el, e); }
+}
+let wData = null, wKind = "movies";
+document.querySelectorAll("#w-kind button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#w-kind button").forEach(x => x.classList.toggle("on", x === b));
+  wKind = b.dataset.k; $("#w-complete-wrap").hidden = wKind !== "seasons"; renderWatched();
+});
+["#w-complete", "#w-sort"].forEach(s => $(s).onchange = renderWatched);
+["#w-server", "#w-since"].forEach(s => $(s).onchange = loadWatched);
+const people = list => `<span class="avs">${(list || []).map(p => `<span class="who" title="${esc(p.user)} · ${esc(when(p.date))}">${av(p.thumb)}${esc(p.user)}</span>`).join(" ")}</span>`;
+function renderWatched(){
+  const el = $("#w-body"); if (!wData) return;
+  if (!wData.ready) { el.innerHTML = `<div class="empty">${L("L'inventaire n'est pas encore prêt. Il se lance tout seul au démarrage, revenez dans une minute.", "The inventory is not ready yet. It starts on its own at launch, come back in a minute.")}</div>`; return; }
+  let rows = wKind === "movies" ? [...wData.movies] : wData.seasons.filter(x => !$("#w-complete").checked || x.complete);
+  const sort = $("#w-sort").value;
+  rows.sort(sort === "size" ? (a, b) => b.size - a.size : sort === "title" ? (a, b) => (a.show || a.title || "").localeCompare(b.show || b.title || "", LANG)
+    : sort === "old" ? (a, b) => (a.last_watched || 0) - (b.last_watched || 0) : (a, b) => (b.last_watched || 0) - (a.last_watched || 0));
+  const t = wData.totals, tot = rows.reduce((a, r) => a + (r.size || 0), 0);
+  el.innerHTML = `<div class="totals"><span><b>${rows.length}</b> ${wKind === "movies" ? (rows.length > 1 ? L("films vus", "movies watched") : L("film vu", "movie watched")) : (rows.length > 1 ? L("saisons", "seasons") : L("saison", "season"))}</span><span><b>${size(tot)}</b> ${L("au total", "in total")}</span></div>`
+    + (rows.length ? `<div class="list">${rows.map(r => wKind === "movies" ? `
+      <div class="row">${link(r.plex_url, `<span class="thumb" ${bg(r.poster)}></span>`)}<div class="main">
+        <div class="t">${link(r.plex_url, esc(r.title))}${r.year ? ` <span class="yr">${esc(r.year)}</span>` : ""}</div>
+        <div class="s"><span>${L("Vu par", "Watched by")}</span>${people(r.watchers)}${r.started_by && r.started_by.length ? `<span>${L("· commencé par", "· started by")}</span>${people(r.started_by)}` : ""}</div>
+        <div class="s">${tag(r.server, r.server_name, srvTitle(r.server))}<span>${esc(r.library)}</span><span>${size(r.size)}</span><span>${L("dernier visionnage", "last watched")} ${when(r.last_watched)}</span><span>${L("ajouté", "added")} ${when(r.added_at)}</span>${r.resolution ? `<span class="pill">${esc(String(r.resolution).toUpperCase())}</span>` : ""}</div>
+      </div></div>` : `
+      <div class="row">${link(r.show_url || r.plex_url, `<span class="thumb" ${bg(r.poster)}></span>`)}<div class="main">
+        <div class="t">${link(r.plex_url, esc(r.show + " — " + r.title))}</div>
+        <div class="s"><span class="meter"><i style="width:${r.watched / r.episode_count * 100}%"></i></span>
+          <span>${r.watched} / ${pl(r.episode_count, L("épisode", "episode"))} ${L("vus", "watched")}</span>${r.complete ? `<span class="pill ok">${L("Saison terminée", "Season finished")}</span>` : ""}${r.watchers.length ? `<span>${L("par", "by")}</span>${people(r.watchers)}` : ""}</div>
+        <div class="s">${tag(r.server, r.server_name, srvTitle(r.server))}<span>${esc(r.library)}</span><span>${size(r.size)}</span>${r.last_watched ? `<span>${L("dernier visionnage", "last watched")} ${when(r.last_watched)}</span>` : ""}</div>
+      </div></div>`).join("")}</div>`
+      : `<div class="empty">${wKind === "movies" ? L("Aucun film vu jusqu'au bout avec ces filtres.", "No movie watched to the end with these filters.") : L("Aucune saison correspondante.", "No matching season.")}</div>`);
+}
+async function loadWatched(){
+  const q = new URLSearchParams({server: $("#w-server").value, since_days: $("#w-since").value});
+  try { wData = await api("api/libraries/watched?" + q); libStatus(wData.status); renderWatched(); }
+  catch (e) { fail($("#w-body"), e); }
+}
+async function loadUnwatched(){
+  const el = $("#u-body");
+  const q = new URLSearchParams({server: $("#u-server").value, kind: $("#u-kind").value, min_days: $("#u-age").value, sort: $("#u-sort").value});
+  try {
+    const d = await api("api/libraries/unwatched?" + q); libStatus(d.status);
+    if (!d.ready) { el.innerHTML = `<div class="empty">${L("L'inventaire n'est pas encore prêt. Il se lance tout seul au démarrage, revenez dans une minute.", "The inventory is not ready yet. It starts on its own at launch, come back in a minute.")}</div>`; return; }
+    el.innerHTML = `<div class="totals"><span><b>${d.totals.count}</b> ${d.totals.count > 1 ? L("titres jamais regardés", "titles never watched") : L("titre jamais regardé", "title never watched")}</span><span><b>${size(d.totals.size)}</b> ${L("au total", "in total")}</span>${d.totals.shown < d.totals.count ? `<span>(${L(`${d.totals.shown} premiers affichés`, `first ${d.totals.shown} shown`)})</span>` : ""}</div>`
+      + (d.items.length ? `<div class="list">${d.items.map(i => `
+        <div class="row">${link(i.plex_url, `<span class="thumb" ${bg(i.poster)}></span>`)}<div class="main">
+          <div class="t">${link(i.plex_url, esc(i.title))}${i.year ? ` <span class="yr">${esc(i.year)}</span>` : ""}</div>
+          <div class="s">${tag(i.server, i.server_name, srvTitle(i.server))}<span>${esc(i.library)}</span><span>${i.media_type === "show" ? L("série", "show") : L("film", "movie")}</span>
+            <span>${L("ajouté", "added")} ${when(i.added_at)}</span><span>${size(i.size)}</span>${i.resolution ? `<span class="pill">${esc(String(i.resolution).toUpperCase())}</span>` : ""}</div>
+        </div></div>`).join("")}</div>` : `<div class="empty">${L("Rien à afficher avec ces filtres.", "Nothing to show with these filters.")}</div>`);
+  } catch (e) { fail(el, e); }
+}
+["#u-server", "#u-kind", "#u-age", "#u-sort"].forEach(s => $(s).onchange = loadUnwatched);
+async function loadLibraries(){
+  if (libView === "overview") return loadLibOverview();
+  if (libView === "watched") return loadWatched();
+  return loadUnwatched();
+}
+
+// ---------- réglages
+const form = $("#settings-form");
+function setRes(id, ok, text){ const el = $(id); el.className = "res " + (ok ? "ok" : "err"); el.textContent = text; }
+async function loadSettings(){
+  try {
+    const d = await api("api/settings");
+    setNames([["nas", d.nas_name], ["seedbox", d.seedbox_name]]);
+    for (const el of form.elements) {
+      if (!el.name || !(el.name in d)) continue;
+      if (el.type === "checkbox") el.checked = !!d[el.name];
+      else if (el.dataset.secret !== undefined) {
+        el.value = ""; el.placeholder = d.has[el.name] ? L("•••••••• (enregistré, laisser vide pour garder)", "•••••••• (saved, leave empty to keep)") : "";
+      } else el.value = d[el.name] ?? "";
+    }
+  } catch (e) { setRes("#save-res", false, L("Impossible de lire les réglages : ", "Cannot read the settings: ") + e.message); }
+}
+form.querySelectorAll("[data-test]").forEach(b => b.onclick = async () => {
+  const k = b.dataset.test, id = "#test-" + k;
+  setRes(id, true, L("Test en cours…", "Testing…"));
+  try {
+    const r = await fetch("api/settings/test", {method: "POST", headers: {"X-Requested-With": "tautulli-duo", "Content-Type": "application/json"},
+      body: JSON.stringify({server: k, url: form.elements[k + "_url"].value,
+        apikey: form.elements[k + "_apikey"].value, verify: form.elements[k + "_verify"].checked})});
+    const d = await r.json();
+    setRes(id, d.ok, d.ok ? L(`✓ Connecté à « ${d.plex_name} »`, `✓ Connected to “${d.plex_name}”`) : "✗ " + srvMsg(d.error));
+  } catch (e) { setRes(id, false, "✗ " + e.message); }
+});
+$("#gen-topic").onclick = () => {
+  const a = new Uint8Array(8); crypto.getRandomValues(a);
+  form.elements.ntfy_topic.value = "plex-duo-" + Array.from(a, x => x.toString(36).padStart(2, "0")).join("").slice(0, 14);
+};
+form.onsubmit = async ev => {
+  ev.preventDefault();
+  const body = {clear: $("#clear-pwd").checked ? ["hub_password"] : []};
+  for (const el of form.elements) {
+    if (!el.name) continue;
+    body[el.name] = el.type === "checkbox" ? el.checked : el.value;
+  }
+  setRes("#save-res", true, L("Enregistrement…", "Saving…"));
+  try {
+    const r = await fetch("api/settings", {method: "POST", headers: {"X-Requested-With": "tautulli-duo", "Content-Type": "application/json"}, body: JSON.stringify(body)});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(srvMsg(d.detail) || L("erreur ", "error ") + r.status);
+    setRes("#save-res", true, d.configured ? L("✓ Enregistré. Les autres onglets sont prêts.", "✓ Saved. The other tabs are ready.") : L("✓ Enregistré. Il manque encore un Tautulli.", "✓ Saved. One Tautulli is still missing."));
+    $("#welcome").hidden = d.configured; $("#clear-pwd").checked = false;
+    Object.keys(loaded).forEach(k => { if (k !== "settings") delete loaded[k]; });
+    await loadSettings(); loadStatus();
+  } catch (e) { setRes("#save-res", false, "✗ " + e.message); }
+};
+
+const loaders = { activity: loadActivity, recent: loadRecent, libraries: loadLibraries,
+  history: async () => { await loadUsers(); loadHistory(); }, stats: loadStats, settings: loadSettings };
+(async () => {
+  await loadStatus();
+  if (!configured) { $("#welcome").hidden = false; showTab("settings"); }
+  else showTab("activity");
+})();
+setInterval(() => { loadStatus(); if (configured && $("#activity").classList.contains("on")) loadActivity(); }, 30000);
+</script>
+</body>
+</html>

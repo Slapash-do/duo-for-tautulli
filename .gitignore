@@ -1,0 +1,6 @@
+# Settings, API keys and cache: never commit
+data/
+.env
+*.log
+__pycache__/
+*.pyc

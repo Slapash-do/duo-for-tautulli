@@ -1,0 +1,11 @@
+services:
+  duo:
+    build: .
+    container_name: duo-for-tautulli
+    ports:
+      - "8585:8585"
+    volumes:
+      - ./data:/data        # settings (config.json) and cache: keep this folder when updating
+    environment:
+      - TZ=Europe/Paris     # your time zone
+    restart: unless-stopped
