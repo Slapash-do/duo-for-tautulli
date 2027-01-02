@@ -23,6 +23,10 @@ Un seul tableau de bord pour deux serveurs Plex suivis chacun par leur propre Ta
 
 Avec Plex à deux endroits (par exemple un NAS à la maison et une seedbox), on se retrouve avec deux Tautulli et tout en double : deux pages « en cours », deux historiques, deux jeux de statistiques. Duo les réunit dans une seule page, avec un badge qui indique de quel serveur vient chaque élément.
 
+**Vos deux historiques Tautulli sont conservés.** Duo fonctionne par-dessus les Tautulli que vous avez déjà : des années d'historique des deux serveurs s'affichent ensemble tout de suite. Rien à migrer, aucune donnée perdue, pas de base de données à faire tourner, et vos deux Tautulli continuent de fonctionner comme avant (notifications, newsletters…).
+
+Vous utilisez Jellyfin ou Emby, plus de deux serveurs, ou vous partez de zéro ? [Tracearr](https://github.com/connorgallopo/tracearr) est une très bonne alternative tout-en-un.
+
 ## Ce que fait Duo
 
 - **En cours** : les lectures des deux serveurs, avec le détail du transcodage (vidéo, audio, conteneur), la position, l'heure de fin, la bande passante locale et extérieure, et une alerte en cas de transcodage 4K.

@@ -23,6 +23,10 @@ One dashboard for two Plex servers, each monitored by its own Tautulli. Duo only
 
 If you run Plex in two places (say a NAS at home and a seedbox), you end up with two Tautulli and two of everything: two "now playing" pages, two histories, two sets of stats. Duo puts them side by side in one page, with a badge showing which server each item comes from.
 
+**Keeps both Tautulli histories.** Duo works on top of the Tautulli you already have: years of watch history from both servers show up together right away. Nothing to migrate, no data lost, no database to run, and your two Tautulli keep working as before (notifications, newsletters…).
+
+Running Jellyfin or Emby, more than two servers, or starting from scratch? [Tracearr](https://github.com/connorgallopo/tracearr) is a great all-in-one alternative.
+
 ## Features
 
 - **Now playing**: streams from both servers, with transcode details (video, audio, container), progress, end time, local and remote bandwidth, and a warning when a 4K file is being transcoded.
